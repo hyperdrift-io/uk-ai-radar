@@ -1,4 +1,6 @@
 export default defineNuxtConfig({
+  srcDir: '.',
+  dir: { app: 'app' },
   compatibilityDate: '2025-01-01',
   runtimeConfig: {
     public: {
@@ -8,6 +10,7 @@ export default defineNuxtConfig({
     },
   },
   ssr: true,
+  vite: { build: { cssMinify: 'esbuild' } },
   devtools: { enabled: true },
   typescript: { strict: true },
   css: ['~/assets/styles/main.scss'],
