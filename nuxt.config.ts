@@ -12,7 +12,7 @@ export default defineNuxtConfig({
   ssr: true,
   vite: { build: { cssMinify: 'esbuild' } },
   devtools: { enabled: true },
-  typescript: { strict: true },
+  typescript: { strict: true, tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } } },
   css: ['~/assets/styles/main.scss'],
   app: {
     head: {
