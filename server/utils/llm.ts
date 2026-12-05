@@ -1,6 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import type { ZodTypeAny, z } from 'zod'
-import { zodToJsonSchema } from 'zod-to-json-schema'
+import { z, type ZodType } from 'zod'
 
 let _client: Anthropic | null = null
 
@@ -16,7 +15,7 @@ function client(): Anthropic {
 
 const DEFAULT_MODEL = process.env.ANTHROPIC_MODEL ?? 'claude-sonnet-4-6'
 
-export interface ExtractOptions<S extends ZodTypeAny> {
+export interface ExtractOptions<S extends ZodType> {
   /** System prompt establishing persona + voice. */
   system: string
   /** User prompt with the item-specific context. */
@@ -41,17 +40,20 @@ export interface ExtractOptions<S extends ZodTypeAny> {
  * Forces the model to call exactly one tool whose input schema is `schema`,
  * then validates the input through Zod and returns the parsed value.
  */
-export async function extractStructured<S extends ZodTypeAny>(
+export async function extractStructured<S extends ZodType>(
   opts: ExtractOptions<S>,
 ): Promise<z.infer<S>> {
-  const jsonSchema = zodToJsonSchema(opts.schema, {
-    target: 'jsonSchema7',
-    $refStrategy: 'none',
+  const jsonSchema = z.toJSONSchema(opts.schema, {
+    target: 'draft-07',
+    io: 'input',
+    reused: 'inline',
+    cycles: 'throw',
   }) as Record<string, unknown>
 
   // Anthropic expects `input_schema` (object). Trim the wrapper keys.
   delete jsonSchema.$schema
   delete jsonSchema.definitions
+  jsonSchema.additionalProperties = false
 
   const response = await client().messages.create({
     model: opts.model ?? DEFAULT_MODEL,
